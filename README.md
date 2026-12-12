@@ -1,60 +1,74 @@
-# MIT-Transfer-Project-2026
-A documentation of my journey to MIT
+# MIT Transfer Project 2026
 
+This repository documents my academic journey and the development of
+**HealthComm**, a learning project exploring vector representations and
+workflow ideas for healthcare communication in low-connectivity environments.
 
-# HealthComm: Vector-Based Triage & Communication System
+> **Prototype status:** the code and design notes are experiments, not a
+> validated clinical system. They must not be used to prioritize or treat
+> patients. No live hospital integration, clinical validation, or production
+> deployment is provided here.
 
-## Project Overview
-HealthComm is a healthcare communication system with leverages Artificial Intelligence, aimed at bridging communication gap between medical personnel and solving issues in low-connectivity environments.
-The system uses a 5-dimensional vector, whose dimensions are measure of urgency to dtermine patient priority during clinical triage.
+## HealthComm overview
 
-It will be linked to the hospital's system through a Middleware which will be handled mostly by AI. I'm doing this to ensure privacy and security of the hospital's data and make translation between HealthComm  and the hospital's system.
-This repository describes my journey as I build this system using mathematical concepts I'm studying.
+The project investigates how structured case features might be represented as
+vectors and passed through a workflow prototype. The current vector-manager
+code models five raw case features; specialty is one-hot encoded, producing an
+8-element vector. `patient_case_vector_manager.py` contains a separate
+specialty-embedding experiment. The design is evolving, and older notes may
+describe earlier dimensionalities.
 
-## The Mathematical Model (MATH 121; Algebra and Trigonometry & MATH 123; Vectors and Geometry)
-
-## Technical Implementation
-* **Language:** Python
-* **Libraries:** NumPy (for Vector math), Psycopg2 (Database connectivity)
-* **Architecture:** Object-Oriented Programming (OOP) utilizing Python Dataclasses for strict data typing.
-
-## Why did I choose to use vectors?
-Usually programming concepts are based on "If-Then" statements. But by using vectors, calculating **Cosine Similarity** between cases to identify clusters of health crises in real-time and automate resource allocation can be done with mathematical precision.
-
-##Acknowledgements & Tools:
-I'm developing this project as part of a study of DCIT (Computer science) and MATH courses. I use Claude (Anthropic) and Google's Gemini as pair-programming partners to help implement the Python class structures and database connectivity, allowing me to focus the research on applying Vector Geometry and Set Theory to healthcare triage.
-
-## What I plan to do: 
-Build a workflow system that determines and alerts appropriate staff of patient emergencies based on patient data.
-
-🚀 Future Engineering: Beyond JSON & Text
-To ensure HealthComm remains functional in the most restrictive network environments (Edge/Low-Bandwidth), the next phase of development focuses on two critical infrastructure upgrades:
-
-1. Natural Language Processing (NLP) Layer
-Currently, the system relies on structured inputs to build patient vectors. I am implementing an NLP Middleware that will parse unstructured clinical notes into our 5D vector space. This ensures that medical staff can input data naturally while the system maintains mathematical precision for triage.
+## Current prototype flow
 
 ```mermaid
-graph TD;
-    A[Unstructured Clinical Notes] -->|NLP Layer| B(Vector Mapping);
-    B --> C{Priority Algorithm};
-    C -->|High Urgency| D[Satellite/Binary Packet];
-    C -->|Low Urgency| E[Local DB Storage];
-    D -->|80% Compression| F[Medical Staff Alert];
+flowchart LR
+    Inputs["Structured case features"]
+    Vector["Vector manager"]
+    Bridge["Logic bridge"]
+    Router["Action router"]
+    Review["Human review or prototype route"]
+    Inputs --> Vector --> Bridge --> Router --> Review
 ```
 
-3. Optimized Binary Transmission (Protobuf/Custom Bit-Packing)
-Standard JSON is verbose and carries significant overhead, which is a bottleneck in low-connectivity areas. I am transitioning the data transmission protocol from standard string-based JSON to a Custom Binary Format.
+The vector manager and workflow components are separate experiments. The
+diagram is conceptual and does not imply a deployed or clinically approved
+system.
 
-Why? By packing data into bit-fields and using protocol buffers, we can reduce packet size by up to 80%.
+## Repository guide
 
-Impact: This allows critical triage vectors to be transmitted over extremely weak signals (e.g., 2G or SMS-based protocols) where standard web requests would fail.
+| Path | Purpose |
+| --- | --- |
+| `patient_case_vector_manager.py` | Database-backed vector manager and demonstration code. |
+| `patient_case_vector_manager_v2.py` | Feature scaling and one-hot specialty encoding experiment. |
+| `db/` | Draft SQL schemas for clinical-case data. |
+| `project_structure/` | Prototype configuration, data-transfer objects, bridge, and routing modules. |
+| `docs/design_doc.md` | Design notes describing an earlier model iteration. |
 
+## Run the vector demonstration
 
-##Motivation:
-Making mistakes and discovering new efficient and faster solutions to them is really exciting. It makes me understand that there's always a way to make a system better.
-Most exciting of all is knowing that the stuff I learn from my books can actually be implemented to form the base of such a practical project.
-Looking forwad to consistently improve and be able to solve real world challenges!
+The vector manager imports NumPy and Psycopg2:
 
+```bash
+python -m pip install numpy psycopg2-binary
+python patient_case_vector_manager.py
+```
 
+The script includes database connection settings for a local development
+database. Replace those values with environment-based configuration before
+using any database-backed methods; never commit real credentials.
+
+## Learning goals
+
+- Apply vector geometry and feature scaling to a concrete problem.
+- Compare raw features with one-hot categorical encoding.
+- Separate data normalization from workflow decisions.
+- Record design changes and assumptions as the project develops.
+
+## Next steps
+
+The immediate engineering work is to reconcile the different model versions,
+add reproducible tests, document safe synthetic examples, and keep the design
+clearly separated from validated clinical guidance. Any future clinical
+application would require extensive qualified review and regulatory assessment.
 
 
